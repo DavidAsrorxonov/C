@@ -1,0 +1,24 @@
+name: C build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gcc-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Compile C sources with GCC
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r -d '' source; do
+            output="/tmp/c-build/$(basename "$source" .c)"
+            mkdir -p "$(dirname "$output")"
+            gcc -std=c11 -Wall -Wextra -Wpedantic -Werror "$source" -o "$output"
+          done < <(find . -type f -name '*.c' -not -path './.git/*' -print0)
